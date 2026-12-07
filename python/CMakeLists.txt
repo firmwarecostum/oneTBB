@@ -34,22 +34,12 @@ add_custom_target(
     COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml ${PYTHON_BUILD_WORK_DIR}
 ) 
 
-# Python build requires path to TBB headers
-get_target_property(TBB_INCLUDES tbb INTERFACE_INCLUDE_DIRECTORIES)
-foreach(dir ${TBB_INCLUDES})
-    if (${dir} MATCHES "<BUILD_INTERFACE:" OR TBB_FOUND)
-        set(TBB4PY_INCLUDE_STRING "${dir} ${TBB4PY_INCLUDE_STRING}")
-    endif()
-endforeach()
-string(STRIP "${TBB4PY_INCLUDE_STRING}" TBB4PY_INCLUDE_STRING)
-
 add_custom_target(
     python_build
     ALL
     DEPENDS tbb python_copy
     COMMAND
     ${CMAKE_COMMAND} -E env
-        TBB_INCLUDEDIRS="${TBB4PY_INCLUDE_STRING}"
         TBB_LIBDIRS=$<TARGET_FILE_DIR:TBB::tbb>
     ${PY_EXECUTABLE} -m pip install
         --no-build-isolation
